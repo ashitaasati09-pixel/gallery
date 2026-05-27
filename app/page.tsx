@@ -1,65 +1,152 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+export default function Gallery() {
+  const images = Array.from({ length: 20 }, (_, i) => ({
+    small: `/images/small/${i + 1}.jpg`,
+    large: `/images/large/${i + 1}.jpg`,
+  }));
+
+  const [currentIndex, setCurrentIndex] = useState<number | null>(null);
+
+  const closeModal = () => setCurrentIndex(null);
+
+  const nextImage = () => {
+    if (currentIndex !== null) {
+      setCurrentIndex((currentIndex + 1) % images.length);
+    }
+  };
+
+  const prevImage = () => {
+    if (currentIndex !== null) {
+      setCurrentIndex(
+        (currentIndex - 1 + images.length) % images.length
+      );
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={{ textAlign: "center", padding: "20px" }}>
+      <h1>✨ Modern Photo Gallery</h1>
+
+      <div className="gallery">
+        {images.map((img, i) => (
+          <img
+            key={i}
+            src={img.small}
+            onClick={() => setCurrentIndex(i)}
+          />
+        ))}
+      </div>
+
+      {currentIndex !== null && (
+        <div className="modal">
+          <button className="close" onClick={closeModal}>
+            ×
+          </button>
+
+          <img
+            src={images[currentIndex].large}
+            className="modal-img"
+          />
+
+          <button className="prev" onClick={prevImage}>
+            ❮
+          </button>
+
+          <button className="next" onClick={nextImage}>
+            ❯
+          </button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
+
+      <style jsx>{`
+        h1 {
+          color: #1f2937;
+          margin-bottom: 20px;
+        }
+
+        .gallery {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+          width: 90%;
+          margin: auto;
+        }
+
+        .gallery img {
+          width: 100%;
+          height: 160px;
+          object-fit: cover;
+          cursor: pointer;
+          border-radius: 18px;
+          transition: 0.4s;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery img:hover {
+          transform: scale(1.07);
+        }
+
+        .modal {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.7);
+          backdrop-filter: blur(8px);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .modal-img {
+          max-width: 75%;
+          max-height: 75%;
+          border-radius: 15px;
+        }
+
+        .close,
+        .prev,
+        .next {
+          position: absolute;
+          background: rgba(255, 255, 255, 0.8);
+          border: none;
+          border-radius: 50%;
+          width: 45px;
+          height: 45px;
+          font-size: 22px;
+          cursor: pointer;
+        }
+
+        .close {
+          top: 20px;
+          right: 30px;
+        }
+
+        .prev {
+          left: 30px;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+
+        .next {
+          right: 30px;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+
+        @media (max-width: 900px) {
+          .gallery {
+            grid-template-columns: repeat(3, 1fr);
+          }
+        }
+
+        @media (max-width: 600px) {
+          .gallery {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+      `}</style>
     </div>
   );
 }
